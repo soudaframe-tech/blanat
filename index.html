@@ -66,6 +66,8 @@
   .dart h3{margin:0 0 8px;font-size:13px;color:var(--sport);letter-spacing:.3px}
   .task .t{font-size:12px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
   .task .ti{font-size:13px;word-break:break-word}
+  .task .ds{font-size:12px;color:var(--mute);margin-top:3px;white-space:pre-wrap;word-break:break-word}
+  #fDesc{width:100%;background:#0f0f11;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;resize:vertical;min-height:60px}
   .task .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:#3a2a12;color:var(--contenu);margin-bottom:2px}
   .addToday{margin-top:8px;width:100%}
   .tin{display:flex;gap:6px}.tin input{flex:1}.clr{padding:4px 10px;color:var(--mute)}
@@ -97,7 +99,7 @@
     .day{min-height:0}
     .bal .row{grid-template-columns:150px 1fr 48px}
     .hint{display:none}
-    input,select,button{font-size:16px}
+    input,select,button,textarea{font-size:16px}
   }
 </style>
 </head>
@@ -140,6 +142,8 @@
     <div class="cats" id="catPick"></div>
     <label>Chno ghadi tdir</label>
     <input type="text" id="fTitle" placeholder="ex: tournage reel, chapitre 3, gym…" required>
+    <label>Description (ikhtiyari)</label>
+    <textarea id="fDesc" rows="3" placeholder="tafassil, links, chno khass…"></textarea>
     <label class="chk"><input type="checkbox" id="fToday"> ⚡ Today task: ghir f had nhar (ma katcopiach l simana jaya)</label>
     <button type="button" id="addTime">⏱ Zid l-waqt (ikhtiyari)</button>
     <div class="two" id="timeRow" hidden>
@@ -246,6 +250,7 @@ function taskEl(t, date){
   const time = t.start ? `${t.start}${t.end?"–"+t.end:""}` : (t.end ? `→ ${t.end}` : "");
   body.innerHTML = (t.today?`<div class="tag">⚡ today</div>`:"") + (time?`<div class="t">${time}</div>`:"") + `<div class="ti"></div>`;
   body.querySelector(".ti").textContent = c.label.split(" ")[0] + " " + t.title;
+  if(t.desc){ const d=document.createElement("div"); d.className="ds"; d.textContent=t.desc; body.append(d); }
   el.append(cb, body);
   el.onclick = () => openDlg(date, t);
   el.draggable = true;
@@ -357,6 +362,7 @@ function openDlg(date, t){
   pickedCat = t ? t.cat : pickedCat;
   document.getElementById("dlgTitle").textContent = (t?"Beddel":"Zid")+" · "+new Date(date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"});
   document.getElementById("fTitle").value = t?t.title:"";
+  document.getElementById("fDesc").value = t?t.desc||"":"";
   document.getElementById("fStart").value = t?t.start||"":"";
   document.getElementById("fEnd").value = t?t.end||"":"";
   showTime(!!(t&&(t.start||t.end)));
@@ -401,7 +407,7 @@ document.getElementById("dlg").addEventListener("close", async e=>{
   if(v==="save"){
     const title=document.getElementById("fTitle").value.trim(); if(!title) return;
     const td=document.getElementById("fToday").checked;
-    const rec={title, cat:pickedCat, today:td, start:timeOn()?document.getElementById("fStart").value:"", end:timeOn()?document.getElementById("fEnd").value:""};
+    const rec={title, desc:document.getElementById("fDesc").value.trim(), cat:pickedCat, today:td, start:timeOn()?document.getElementById("fStart").value:"", end:timeOn()?document.getElementById("fEnd").value:""};
     if(editing.id){ Object.assign(list.find(x=>x.id===editing.id), rec); }
     else list.push({id:uid(), done:false, ...rec});
   } else if((v==="copy"||v==="move") && editing.id){
