@@ -28,7 +28,7 @@
   main{padding:20px 24px;display:grid;gap:20px}
   .banner{background:linear-gradient(90deg,#2a1a10,#17171a);border:1px solid #4a2c18;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px}
   .banner b{color:var(--contenu)}
-  .top{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+  .top{display:grid;grid-template-columns:1fr;gap:20px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
   .card h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin:0 0 12px}
   .today-list .task{margin-bottom:6px}
@@ -125,7 +125,7 @@
       <div class="dart" id="dartBox" hidden><h3 id="dartTitle">✅ Dart</h3><div class="today-list" id="dart"></div></div>
       <button class="add addToday" id="addToday">+ Today task</button>
     </div>
-    <div class="card">
+    <div class="card" hidden>
       <h2>Balance dyal simana (heures)</h2>
       <div class="bal" id="bal"></div>
       <div class="warn" id="missing"></div>
