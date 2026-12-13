@@ -68,6 +68,8 @@
   .task .ti{font-size:13px;word-break:break-word}
   .task .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:#3a2a12;color:var(--contenu);margin-bottom:2px}
   .addToday{margin-top:8px;width:100%}
+  .tin{display:flex;gap:6px}.tin input{flex:1}.clr{padding:4px 10px;color:var(--mute)}
+  #addTime{margin-top:10px;width:100%;color:var(--mute);border-style:dashed}
   .chk{display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-size:13px;cursor:pointer}
   .chk input{width:auto;margin:0;accent-color:var(--contenu)}
   .task.done .ti{text-decoration:line-through;color:var(--mute)}
@@ -139,9 +141,10 @@
     <label>Chno ghadi tdir</label>
     <input type="text" id="fTitle" placeholder="ex: tournage reel, chapitre 3, gym…" required>
     <label class="chk"><input type="checkbox" id="fToday"> ⚡ Today task: ghir f had nhar (ma katcopiach l simana jaya)</label>
-    <div class="two" id="timeRow">
-      <div><label>Mn (ikhtiyari)</label><input type="time" id="fStart"></div>
-      <div><label>7tal (ikhtiyari)</label><input type="time" id="fEnd"></div>
+    <button type="button" id="addTime">⏱ Zid l-waqt (ikhtiyari)</button>
+    <div class="two" id="timeRow" hidden>
+      <div><label>Mn</label><div class="tin"><input type="time" id="fStart"><button type="button" class="clr" data-f="fStart" title="Ms7">✕</button></div></div>
+      <div><label>7tal</label><div class="tin"><input type="time" id="fEnd"><button type="button" class="clr" data-f="fEnd" title="Ms7">✕</button></div></div>
     </div>
     <div id="copyBox">
       <label>Copier had tâche l</label>
@@ -356,6 +359,7 @@ function openDlg(date, t){
   document.getElementById("fTitle").value = t?t.title:"";
   document.getElementById("fStart").value = t?t.start||"":"";
   document.getElementById("fEnd").value = t?t.end||"":"";
+  showTime(!!(t&&(t.start||t.end)));
   const ft=document.getElementById("fToday"); ft.checked = t ? !!t.today : !!todayMode; todayMode=false;
   document.getElementById("delBtn").hidden = !t;
   document.getElementById("copyBox").hidden = !t;
@@ -373,6 +377,15 @@ function openDlg(date, t){
   document.getElementById("dlg").showModal();
   document.getElementById("fTitle").focus();
 }
+function showTime(on){
+  document.getElementById("timeRow").hidden=!on; document.getElementById("addTime").hidden=on;
+  if(!on){ document.getElementById("fStart").value=""; document.getElementById("fEnd").value=""; }
+}
+document.getElementById("addTime").onclick=()=>showTime(true);
+document.querySelectorAll(".clr").forEach(b=>b.onclick=()=>{
+  document.getElementById(b.dataset.f).value="";
+  if(!document.getElementById("fStart").value && !document.getElementById("fEnd").value) showTime(false);
+});
 function drawCats(){
   const box=document.getElementById("catPick"); box.innerHTML="";
   for(const k in CATS){
@@ -388,7 +401,7 @@ document.getElementById("dlg").addEventListener("close", async e=>{
   if(v==="save"){
     const title=document.getElementById("fTitle").value.trim(); if(!title) return;
     const td=document.getElementById("fToday").checked;
-    const rec={title, cat:pickedCat, today:td, start:document.getElementById("fStart").value, end:document.getElementById("fEnd").value};
+    const rec={title, cat:pickedCat, today:td, start:timeOn()?document.getElementById("fStart").value:"", end:timeOn()?document.getElementById("fEnd").value:""};
     if(editing.id){ Object.assign(list.find(x=>x.id===editing.id), rec); }
     else list.push({id:uid(), done:false, ...rec});
   } else if((v==="copy"||v==="move") && editing.id){
@@ -402,6 +415,7 @@ document.getElementById("dlg").addEventListener("close", async e=>{
   editing=null; await save(); render();
 });
 
+function timeOn(){ return !document.getElementById("timeRow").hidden; }
 let todayMode=false;
 document.getElementById("addToday").onclick=()=>{ todayMode=true; openDlg(iso(new Date()),null); };
 document.getElementById("prev").onclick=()=>{weekStart=addDays(weekStart,-7);render();};
